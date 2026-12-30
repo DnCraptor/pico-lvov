@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rh1tech/frank-firmware/main/schema/firmware.schema.json",
+  "schema": 1,
+  "slug": "pico-lvov",
+  "name": "PK-01 Lvov",
+  "category": "computer",
+  "authors": [
+    "DnCraptor",
+    "Viktor Pykhonin"
+  ],
+  "psram": "optional",
+  "audio": [
+    "I2S",
+    "PWM"
+  ],
+  "text": {
+    "en": {
+      "excerpt": "PK-01 Lvov, a Soviet home computer: programs from the SD card, colour or monochrome picture.",
+      "summary": "An emulator of the PK-01 Lvov, a Soviet home computer, based on Emu80 v4 by Viktor Pykhonin. The ROM is built in; programs are loaded from the SD card.",
+      "highlights": [
+        "Programs: .lvt, .sav, .cas.",
+        "Load and run a file with one key.",
+        "Colour or monochrome picture.",
+        "HDMI, VGA, composite PAL/NTSC or RGB, depending on the board and the file.",
+        "PS/2 and USB keyboards, NES gamepad.",
+        "PSRAM is optional: without it the firmware uses a swap file on the SD card."
+      ]
+    },
+    "ru": {
+      "excerpt": "ПК-01 «Львов»: программы с SD-карты, цветная или монохромная картинка.",
+      "summary": "Эмулятор советского домашнего компьютера ПК-01 «Львов» на основе Emu80 v4 Виктора Пыхонина. ПЗУ встроено, программы загружаются с SD-карты.",
+      "highlights": [
+        "Программы: .lvt, .sav, .cas.",
+        "Загрузка и запуск файла одним сочетанием клавиш.",
+        "Цветная или монохромная картинка.",
+        "HDMI, VGA, композит PAL/NTSC или RGB, смотря какая плата и какой файл.",
+        "Клавиатуры PS/2 и USB, геймпад NES.",
+        "PSRAM не обязательна: без неё используется файл подкачки на SD-карте."
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "pico-lvov",
+      "title": "PK-01 Lvov (Murmulator)",
+      "description": "PK-01 Lvov, a Soviet home computer. Loads .lvt, .sav and .cas programs from the SD card.",
+      "controls": "Alt: menu, Alt+F3: load and run, Alt+C: colour or mono, Alt+F11: reset.",
+      "launcher": false
+    }
+  ],
+  "files": [
+    {
+      "match": "*-lvov-*",
+      "variant": ""
+    },
+    {
+      "match": "*-TV-SOFT-PAL-*",
+      "variant": "PAL"
+    },
+    {
+      "match": "*-TV-SOFT-NTSC-*",
+      "variant": "NTSC"
+    },
+    {
+      "match": "*-RGB-TV-*",
+      "video": "RGB"
+    }
+  ]
+}
