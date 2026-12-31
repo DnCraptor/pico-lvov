@@ -48,7 +48,7 @@ set(CPU_MHZ 400)
 #set(CPU_MHZ 456)
 #set(CPU_MHZ 460)
 #set(CPU_MHZ 512)
-set (PORT_VERSION "0.5.4")
+set (PORT_VERSION "0.5.5")
 
 IF(HDMI_DVI)
     IF(NOT CPU_MHZ EQUAL 400)
@@ -196,7 +196,6 @@ target_compile_options(${PROJECT_NAME} PUBLIC
         -Wno-error=implicit-fallthrough=
         -Wno-error=stringop-truncation
         -Wno-error=restrict
-        -w
 )
 endif ()
 

@@ -47,9 +47,9 @@ static bool graphics_running = false;
 static int dma_chan_ctrl;
 static int dma_chan;
 
-volatile static uint8_t* graphics_buffer = 0;
-volatile static uint8_t* graphics_buffer2 = 0;
-volatile static uint8_t* graphics_buffer3 = 0;
+static uint8_t* volatile graphics_buffer = 0;
+static uint8_t* volatile graphics_buffer2 = 0;
+static uint8_t* volatile graphics_buffer3 = 0;
 volatile static uint8_t bitness = 8;
 static int client_buffer_width = 320;
 static int client_buffer_height = 240;

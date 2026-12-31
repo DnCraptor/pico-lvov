@@ -8,7 +8,7 @@
     "DnCraptor",
     "Viktor Pykhonin"
   ],
-  "psram": "optional",
+  "psram": "none",
   "audio": [
     "I2S",
     "PWM"
@@ -22,8 +22,7 @@
         "Load and run a file with one key.",
         "Colour or monochrome picture.",
         "HDMI, VGA, composite PAL/NTSC or RGB, depending on the board and the file.",
-        "PS/2 and USB keyboards, NES gamepad.",
-        "PSRAM is optional: without it the firmware uses a swap file on the SD card."
+        "PS/2 and USB keyboards."
       ]
     },
     "ru": {
@@ -34,8 +33,7 @@
         "Загрузка и запуск файла одним сочетанием клавиш.",
         "Цветная или монохромная картинка.",
         "HDMI, VGA, композит PAL/NTSC или RGB, смотря какая плата и какой файл.",
-        "Клавиатуры PS/2 и USB, геймпад NES.",
-        "PSRAM не обязательна: без неё используется файл подкачки на SD-карте."
+        "Клавиатуры PS/2 и USB."
       ]
     }
   },
