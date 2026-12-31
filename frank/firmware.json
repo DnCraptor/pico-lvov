@@ -13,6 +13,10 @@
     "I2S",
     "PWM"
   ],
+  "screenshots": [
+    "screens/1.png",
+    "screens/2.png"
+  ],
   "text": {
     "en": {
       "excerpt": "PK-01 Lvov, a Soviet home computer: programs from the SD card, colour or monochrome picture.",
@@ -42,7 +46,7 @@
       "id": "pico-lvov",
       "title": "PK-01 Lvov (Murmulator)",
       "description": "PK-01 Lvov, a Soviet home computer. Loads .lvt, .sav and .cas programs from the SD card.",
-      "controls": "Alt: menu, Alt+F3: load and run, Alt+C: colour or mono, Alt+F11: reset.",
+      "controls": "Alt+F3: load and run, Alt+C: colour or mono, Alt+F11: reset.",
       "launcher": false
     }
   ],
