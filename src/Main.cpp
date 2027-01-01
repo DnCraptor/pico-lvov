@@ -798,6 +798,9 @@ void __no_inline_not_in_flash_func(psram_init_with_freq)(uint cs_pin, int freq_m
     qmi_hw->direct_tx = QMI_DIRECT_TX_NOPUSH_BITS | CMD_QPI_EN;
     while (qmi_hw->direct_csr & QMI_DIRECT_CSR_BUSY_BITS);
 
+    // Exit direct mode: ниже clock_get_hz() читается из flash, а в direct mode flash недоступен
+    qmi_hw->direct_csr = 0;
+
     // Тайминги вынесены в psram_set_timing(), чтобы пересчитывать их и при
     // смене частоты RP2350 (см. palSetSystemClockMHz), а не только здесь.
     psram_set_timing(freq_mhz);
@@ -824,9 +827,6 @@ void __no_inline_not_in_flash_func(psram_init_with_freq)(uint cs_pin, int freq_m
         QMI_M0_WFMT_PREFIX_LEN_VALUE_8 << QMI_M0_WFMT_PREFIX_LEN_LSB;
 
     qmi_hw->m[1].wcmd = 0x38;  // Quad Write
-
-    // Exit direct mode
-    qmi_hw->direct_csr = 0;
 
     // Enable writes to M1 (PSRAM) region
     hw_set_bits(&xip_ctrl_hw->ctrl, XIP_CTRL_WRITABLE_M1_BITS);

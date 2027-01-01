@@ -206,8 +206,6 @@ void LvovKeyboard::resetKeys()
     for (int i = 0; i < 4; i++)
         m_keys2[i] = 0;
 
-    m_mask1 = 0;
-    m_mask2 = 0;
 }
 
 void LvovKeyboard::processKey(EmuKey key, bool isPressed)

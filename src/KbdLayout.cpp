@@ -59,8 +59,15 @@ void KbdLayout::processKey(PalKeyCode keyCode, bool isPressed, unsigned unicodeK
             emuKey = translateUnicodeKey(unicodeKey, keyCode != PK_NONE ? keyCode : m_lastPalKeyPressedCode, shift, lang);
             if (emuKey == EK_NONE) {
                 emuKey = translateKey(keyCode);
-                if (emuKey == EK_SHIFT)
+                if (emuKey == EK_SHIFT) {
+                    // Shift отпущен раньше клавиши: иначе она залипнет
+                    if (!isPressed && m_shiftPressed && !m_shiftSet.empty()) {
+                        for (auto k: m_shiftSet)
+                            kbd->processKey(k, false);
+                        m_shiftSet.clear();
+                    }
                     m_shiftPressed = isPressed;
+                }
                 else if (emuKey == EK_LANG)
                     m_langPressed = isPressed;
                 kbd->processKey(emuKey, isPressed);
@@ -99,11 +106,13 @@ void KbdLayout::processKey(PalKeyCode keyCode, bool isPressed, unsigned unicodeK
 
                 if (m_separateRusLat) {
                     // Lvov etc.
-                    kbd->processKey(EK_RUS, lang && isPressed);
-                    if (m_prevLang && !lang)
-                        kbd->processKey(EK_LAT, lang != isPressed);
-                    if (!isPressed)
-                        m_prevLang = lang;
+                    if (s1 == 0 && s2 > 0) {
+                        kbd->processKey(EK_LAT, false);
+                        kbd->processKey(EK_RUS, true);
+                    } else if (s1 > 0 && s2 == 0) {
+                        kbd->processKey(EK_RUS, false);
+                        kbd->processKey(EK_LAT, true);
+                    }
                 } else {
                     // Pk8000 etc.
                     if (s1 == 0 && s2 > 0)

@@ -112,10 +112,10 @@ class LvovKeyboard : public Keyboard
         };
 
         uint8_t m_keys1[8];
-        uint16_t m_mask1;
+        uint16_t m_mask1 = 0;
 
         uint8_t m_keys2[4];
-        uint8_t m_mask2;
+        uint8_t m_mask2 = 0;
 };
 
 

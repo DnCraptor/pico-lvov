@@ -145,10 +145,21 @@ static std::string fdir = "/emu80";
 std::string palOpenFileDialog(std::string title, std::string filter, bool write, PalWindow* window) {
     uint32_t sw = graphics_get_width();
     uint32_t sh = graphics_get_height();
+    // Окно рисуется только в видимой части буфера
+    uint32_t top = 0;
+#if defined(VGA_DRV)
+    // 640x480 с удвоением строк: видно 240 строк из середины буфера
+    if (sh > 240) {
+        top = (sh - 240) / 2;
+        sh = 240;
+    }
+#elif defined(SOFTTV)
+    sh = std::min(sh, graphics_get_visible_height());
+#endif
     uint32_t w = sw - 10;
     uint32_t h = sh - 6;
     int32_t x = (sw - w) / 2;
-    int32_t y = (sh - h) / 2;
+    int32_t y = top + (sh - h) / 2;
     uint32_t fntw = graphics_get_font_width();
     uint32_t fnth = graphics_get_font_height();
     uint32_t msi = fnth + 1;
@@ -182,7 +193,7 @@ std::string palOpenFileDialog(std::string title, std::string filter, bool write,
     vector<PalFileInfo*> fileList;
     int selected_file_n = 0;
     int shift_j = 0;
-    int visibleRows = (int)((y + h - fnth - yb) / msi) + 1;
+    int visibleRows = (int)((y + h - 1 - yb) / msi);
     if (visibleRows < 1) visibleRows = 1;
     PalFileInfo* selected_fi = nullptr;
 
@@ -258,6 +269,8 @@ std::string palOpenFileDialog(std::string title, std::string filter, bool write,
         drawScrollbar();
     };
 
+    // Полоса под последней строкой списка строками не закрашивается
+    graphics_fill(x + 1, yb, listW, y + h - 1 - yb, RGB888(255, 255, 255));
     loadDirectory();
     drawTitle();
     drawInput();
@@ -271,7 +284,8 @@ std::string palOpenFileDialog(std::string title, std::string filter, bool write,
 
         if (write && pk.pressed) {
             bool changed = true;
-            if (pk.vk >= PK_1 && pk.vk <= PK_0) t2 += '1' + pk.vk - PK_1;
+            if (pk.vk == PK_0) t2 += '0';
+            else if (pk.vk >= PK_1 && pk.vk < PK_0) t2 += '1' + pk.vk - PK_1;
             else if (pk.vk >= PK_A && pk.vk <= PK_Z) t2 += 'a' + pk.vk - PK_A;
             else if (pk.vk == PK_SPACE) t2 += ' ';
             else if (pk.vk == PK_PERIOD) t2 += '.';
