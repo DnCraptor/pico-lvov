@@ -183,6 +183,20 @@ set_source_files_properties(
     PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:MinSizeRel>:-O3>"
 )
 
+# Обработчик HDMI-DVI работает из RAM: с -O3 функции очередей строк и настройки
+# DMA встраиваются в него, а не вызываются из flash.
+set_source_files_properties(
+    "${CMAKE_SOURCE_DIR}/drivers/libdvi/dvi.c"
+    "${CMAKE_SOURCE_DIR}/drivers/libdvi/dvi_timing.c"
+    "${CMAKE_SOURCE_DIR}/drivers/libdvi/data_packet.c"
+    "${CMAKE_SOURCE_DIR}/drivers/libdvi/audio_ring.c"
+    TARGET_DIRECTORY ${PROJECT_NAME}
+    PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:MinSizeRel>:-O3>"
+)
+# Циклы в обработчиках вывода видео не должны превращаться в вызовы
+# memset/memcpy из flash.
+target_compile_options(${PROJECT_NAME} PRIVATE -fno-tree-loop-distribute-patterns)
+
 if (CMAKE_C_COMPILER_ID STREQUAL "GNU")
 target_compile_options(${PROJECT_NAME} PUBLIC
         -Wno-error=suggest-attribute=format
