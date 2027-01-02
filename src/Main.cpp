@@ -20,7 +20,9 @@
 #endif
 #include "audio.h"
 #include "ff.h"
+#ifdef PSRAM
 #include "psram_spi.h"
+#endif
 #ifdef KBDUSB
     #include "ps2kbd_mrmltr.h"
 #else
@@ -57,7 +59,6 @@ struct input_bits_t {
 };
 
 input_bits_t gamepad1_bits = { false, false, false, false, false, false, false, false };
-static input_bits_t gamepad2_bits = { false, false, false, false, false, false, false, false };
 
 void repeat_handler(void);
 
@@ -324,31 +325,6 @@ extern "C" bool handleScancode(const uint32_t ps2scancode) {
 }
 
 
-#if USE_NESPAD
-
-static void nespad_tick1(void) {
-    nespad_read();
-    gamepad1_bits.a = (nespad_state & DPAD_A) != 0;
-    gamepad1_bits.b = (nespad_state & DPAD_B) != 0;
-    gamepad1_bits.start = (nespad_state & DPAD_START) != 0;
-    gamepad1_bits.up = (nespad_state & DPAD_UP) != 0;
-    gamepad1_bits.down = (nespad_state & DPAD_DOWN) != 0;
-    gamepad1_bits.left = (nespad_state & DPAD_LEFT) != 0;
-    gamepad1_bits.right = (nespad_state & DPAD_RIGHT) != 0;
-}
-
-static void nespad_tick2(void) {
-    gamepad2_bits.a = (nespad_state2 & DPAD_A) != 0;
-    gamepad2_bits.b = (nespad_state2 & DPAD_B) != 0;
-    gamepad2_bits.select = (nespad_state2 & DPAD_SELECT) != 0;
-    gamepad2_bits.start = (nespad_state2 & DPAD_START) != 0;
-    gamepad2_bits.up = (nespad_state2 & DPAD_UP) != 0;
-    gamepad2_bits.down = (nespad_state2 & DPAD_DOWN) != 0;
-    gamepad2_bits.left = (nespad_state2 & DPAD_LEFT) != 0;
-    gamepad2_bits.right = (nespad_state2 & DPAD_RIGHT) != 0;
-}
-#endif
-
 #ifdef KBDUSB
 inline static bool isInReport(hid_keyboard_report_t const *report, const unsigned char keycode) {
     for (unsigned char i: report->keycode) {
@@ -381,6 +357,34 @@ inline static void addKey(PalKeyCode vk, bool pressed) {
     action.pressed = pressed;
     keyActionTail.store(tail + 1, std::memory_order_release);
 }
+
+#if USE_NESPAD
+// Геймпад NES работает как клавиши машины: крестовина — стрелки,
+// A — пробел, B — Enter. Ставит события тот же контекст, что и клавиатуры.
+static void nespad_tick(void) {
+    static const struct {
+        uint32_t button;
+        PalKeyCode vk;
+    } map[] = {
+        { DPAD_UP,    PK_UP },
+        { DPAD_DOWN,  PK_DOWN },
+        { DPAD_LEFT,  PK_LEFT },
+        { DPAD_RIGHT, PK_RIGHT },
+        { DPAD_A,     PK_SPACE },
+        { DPAD_B,     PK_ENTER },
+    };
+    static uint32_t previous = 0;
+
+    nespad_read();
+    const uint32_t changed = nespad_state ^ previous;
+    if (!changed || !g_emulation)
+        return;
+    previous = nespad_state;
+    for (const auto& m : map)
+        if (changed & m.button)
+            addKey(m.vk, (previous & m.button) != 0);
+}
+#endif
 
 static PalKeyCodeAction __not_in_flash_func(popKeyAction)() {
     const unsigned head = keyActionHead.load(std::memory_order_relaxed);
@@ -581,11 +585,13 @@ void ///__not_in_flash_func(
     }
 }
 
+#ifdef KBD_CLOCK_PIN     // на FRANK Core 2 разъёма PS/2 нет
 Ps2Kbd_Mrmltr ps2kbd(
         pio1,
         KBD_CLOCK_PIN,
         process_kbd_report
 );
+#endif
 #endif
 
 void repeat_me_for_input();
@@ -603,15 +609,15 @@ void /// __scratch_x("render")
     // 60 FPS loop
 #define frame_tick (16666)
     static uint64_t tick = time_us_64();
-    static bool tick1 = true;
     static uint64_t last_input_tick = tick;
         if (tick >= last_input_tick + frame_tick) {
 #ifdef KBDUSB
+#ifdef KBD_CLOCK_PIN
             ps2kbd.tick();
 #endif
-#ifdef USE_NESPAD
-            (tick1 ? nespad_tick1 : nespad_tick2)(); // split call for joy1 and 2
-            tick1 = !tick1;
+#endif
+#if USE_NESPAD
+            nespad_tick();
 #endif
             last_input_tick = tick;
         }
@@ -892,11 +898,14 @@ int main() {
 
 #ifdef KBDUSB
     tuh_init(BOARD_TUH_RHPORT);
+#ifdef KBD_CLOCK_PIN
     ps2kbd.init_gpio();
+#endif
 #else
     keyboard_init();
 #endif
 
+#ifdef PICO_DEFAULT_LED_PIN
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
     for (int i = 0; i < 6; i++) {
@@ -905,6 +914,7 @@ int main() {
         sleep_ms(33);
         gpio_put(PICO_DEFAULT_LED_PIN, false);
     }
+#endif
 
 #if USE_NESPAD
     nespad_begin(clock_get_hz(clk_sys) / 1000, NES_GPIO_CLK, NES_GPIO_DATA, NES_GPIO_LAT);

@@ -29,7 +29,7 @@ static inline pio_sm_config nespad_program_get_default_config(uint offset) {
 }
 
 static PIO pio = pio1;
-static uint8_t sm = -1;
+static int sm = -1;
 uint32_t nespad_state  = 0;  // Joystick 1
 uint32_t nespad_state2 = 0;  // Joystick 2
 

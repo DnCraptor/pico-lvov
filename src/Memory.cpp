@@ -20,7 +20,12 @@
 
 #include "Memory.h"
 #include "Pal.h"
+#ifdef PSRAM
 #include "psram_spi.h"
+#else
+extern volatile uint8_t* PSRAM_DATA;
+extern uint32_t butter_psram_size();
+#endif
 #include "ff.h"
 
 using namespace std;
@@ -51,10 +56,12 @@ void SRam::writeByte(int addr, uint8_t value) {
         PSRAM_DATA[off] = value;
         return;
     }
+#ifdef PSRAM
     if (psram_size() > off) {
         write8psram(off, value);
         return;
     }
+#endif
     UINT br;
     FSIZE_t lba = m_offset;
     f_lseek(&f, lba + addr);
@@ -66,9 +73,11 @@ uint8_t SRam::readByte(int addr) {
     if (butter_psram_size() > off) {
         return PSRAM_DATA[off];
     }
+#ifdef PSRAM
     if (psram_size() > off) {
         return read8psram(off);
     }
+#endif
     UINT br;
     FSIZE_t lba = m_offset;
     f_lseek(&f, lba + addr);
