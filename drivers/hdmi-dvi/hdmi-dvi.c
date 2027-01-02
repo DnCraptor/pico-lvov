@@ -506,26 +506,28 @@ void __not_in_flash_func(hdmi_dvi_core_loop)(void) {
                 lvov_blank_tmds_count = 0;
             }
 
-            if (source_w == 256 && at >= 80 &&
-                at + output_w <= 720) {
+            if (source_w == 256 && at >= 0 &&
+                at + output_w <= DVI_FRAME_WIDTH) {
                 lvov_ensure_blank_tmds_buffer(tmdsbuf);
                 lvov_expand_line_2x(line_buf + at, from);
                 /*
-                 * The encoder works in 80-pixel steps. With the picture near
-                 * the centre the 560-pixel span x=120..679 holds it whole;
-                 * shifted further it needs the 640-pixel span x=80..719.
-                 * The remaining columns keep the cached black template.
+                 * The encoder works in 80-pixel steps, so the 512-pixel
+                 * picture takes a 560-pixel span. The span follows the
+                 * picture (its start stays word aligned): the line costs the
+                 * same wherever the picture stands. The remaining columns
+                 * keep the cached black template.
                  */
-                const bool near_centre = at >= 120 && at + output_w <= 680;
-                const size_t span_x = near_centre ? 120 : 80;
-                const size_t span_w = near_centre ? 560 : 640;
+                const size_t span_w = 560;
+                size_t span_x = at > 24 ? (size_t)(at - 24) & ~(size_t)3 : 0;
+                if (span_x > DVI_FRAME_WIDTH - span_w)
+                    span_x = DVI_FRAME_WIDTH - span_w;
                 tmds_encode_palette_data_span(
                     (const uint32_t*)(line_buf + span_x),
                     tmds_palette, tmdsbuf,
                     DVI_FRAME_WIDTH, span_x, span_w, 6);
             } else {
-                // Сюда попадает только большой ручной сдвиг на RP2350:
-                // на RP2040 он ограничен в set_shift_x().
+                // Буфер не шириной 256 точек. Картинка «Львова» сюда не
+                // попадает: её сдвиг ограничен в set_shift_x().
                 video_fill_u8(
                     line_buf, border_color, sizeof(line_buf));
                 int dst = at;
@@ -730,23 +732,17 @@ int graphics_get_picture_shift_y(void) {
 }
 
 /*
- * RP2040 успевает собрать строку только быстрым путём, а он держит картинку
- * внутри x=80..719 и пишет точки парами. Поэтому там сдвиг ограничен и чётный.
+ * Картинка остаётся на экране целиком (800 - 512, по 144 точки в стороны), а
+ * точки пишутся парами, поэтому сдвиг ограничен и чётный.
  */
-static void set_shift_x(int x) {
-#ifdef PICO_RP2040
-    if (x < -64) x = -64;
-    if (x > 64) x = 64;
-    x &= ~1;
-#endif
-    pic_shift_x = x;
-}
-
-#ifdef PICO_RP2040
+#define SHIFT_X_MAX 144
 #define SHIFT_X_STEP 2
-#else
-#define SHIFT_X_STEP 1
-#endif
+
+static void set_shift_x(int x) {
+    if (x < -SHIFT_X_MAX) x = -SHIFT_X_MAX;
+    if (x > SHIFT_X_MAX) x = SHIFT_X_MAX;
+    pic_shift_x = x & ~1;
+}
 
 void graphics_inc_x(void) {
     set_shift_x(pic_shift_x +
