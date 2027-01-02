@@ -202,6 +202,13 @@ set_source_files_properties(
     TARGET_DIRECTORY ${PROJECT_NAME}
     PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:MinSizeRel>:-O3>"
 )
+# Таблица переходов switch легла бы во flash, а обработчик строки туда
+# ходить не должен.
+set_source_files_properties(
+    "${CMAKE_SOURCE_DIR}/drivers/tv-software/tv-software.c"
+    TARGET_DIRECTORY ${PROJECT_NAME}
+    PROPERTIES COMPILE_OPTIONS "-fno-jump-tables"
+)
 # Циклы в обработчиках вывода видео не должны превращаться в вызовы
 # memset/memcpy из flash.
 target_compile_options(${PROJECT_NAME} PRIVATE -fno-tree-loop-distribute-patterns)
